@@ -1,0 +1,373 @@
+/* ============================================================
+   Modern Neumorphism Calculator — style.css
+   All shadows use --neu-* recipes defined in :root.
+   ============================================================ */
+
+/* ---------- Design Tokens ---------- */
+:root {
+  /* Colors */
+  --color-bg:          #E9E4F5;
+  --color-surface:     #E8E3F0;
+  --color-key-bg:      #F1EEF9;
+  --color-purple:      #7950D8;
+  --color-purple-soft: #A78BFA;
+  --color-display-bg:  #25252B;
+  --color-display-txt: #FFFFFF;
+  --color-key-txt:     #333333;
+
+  /* Accent buttons */
+  --color-ac:  #F05270; /* AC  — red */
+  --color-del: #F5B942; /* DEL — amber */
+  --color-eq:  #54C878; /* =   — green */
+
+  /* Neumorphism shadow colors */
+  --shadow-light: #FFFFFF;
+  --shadow-dark:  #C5C3D6;
+
+  /* Shape */
+  --radius-card: 32px;
+  --radius-key:  18px;
+  --radius-dsp:  20px;
+
+  /* Shadow recipes */
+  --neu-raised:
+    8px 8px 16px  var(--shadow-dark),
+    -8px -8px 16px var(--shadow-light);
+  --neu-raised-sm:
+    5px 5px 10px  var(--shadow-dark),
+    -5px -5px 10px var(--shadow-light);
+  --neu-inset:
+    inset 4px 4px 8px  var(--shadow-dark),
+    inset -4px -4px 8px var(--shadow-light);
+  --neu-display-inset:
+    inset 5px 5px 10px  var(--shadow-dark),
+    inset -3px -3px 6px var(--shadow-light);
+}
+
+/* ---------- Reset & Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 30% 20%, #EDE8FA 0%, transparent 55%),
+    var(--color-bg);
+  font-family: "Segoe UI", "Poppins", system-ui, -apple-system, sans-serif;
+  color: var(--color-key-txt);
+  overflow-x: hidden;
+}
+
+/* ---------- Calculator Card ---------- */
+.app {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+.calculator {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  /* card shadow = one step larger than keys */
+  box-shadow:
+    12px 12px 24px var(--shadow-dark),
+    -12px -12px 24px var(--shadow-light);
+  padding: 2rem 1.75rem;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: card-enter 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- Header ---------- */
+.calc-header {
+  text-align: center;
+  user-select: none;
+}
+
+.calc-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-purple);
+  margin-bottom: 0.2rem;
+}
+
+.calc-subtitle {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #8E8AA5;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Display ---------- */
+.display {
+  background: var(--color-display-bg);
+  border-radius: var(--radius-dsp);
+  box-shadow:
+    var(--neu-display-inset),
+    var(--neu-raised-sm);
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  min-height: 72px;
+  overflow: hidden;
+}
+
+/* expression line (small, faint) */
+.display-expression {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.4);
+  min-height: 1em;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* main value */
+.display-value {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--color-display-txt);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  /* auto-shrink for long numbers */
+  transition: font-size 0.15s ease;
+}
+
+.display-value.small { font-size: 1.6rem; }
+.display-value.tiny  { font-size: 1.15rem; }
+
+/* ---------- Keypad ---------- */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+}
+
+/* ---------- Key Base ---------- */
+.key {
+  position: relative;
+  height: 64px;
+  border: none;
+  outline: none;
+  border-radius: var(--radius-key);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.1s ease,
+    background 0.2s ease;
+  background: var(--color-surface);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--color-key-txt);
+}
+
+/* hover — slight lift */
+.key:hover {
+  box-shadow:
+    7px 7px 14px  var(--shadow-dark),
+    -7px -7px 14px var(--shadow-light);
+  transform: translateY(-1px);
+}
+
+/* pressed — inset */
+.key:active,
+.key.is-pressed {
+  box-shadow: var(--neu-inset);
+  transform: translateY(1px);
+}
+
+/* visible focus indicator */
+.key:focus-visible {
+  box-shadow:
+    var(--neu-raised-sm),
+    0 0 0 3px var(--color-purple-soft);
+  outline: none;
+}
+
+/* ---------- Key Variants ---------- */
+
+/* Digit keys (0–9, decimal, zero) */
+.key-num,
+.key-zero,
+.key-dot {
+  background: var(--color-key-bg);
+}
+
+/* Operator keys — purple accent */
+.key-op {
+  background: var(--color-purple);
+  color: #FFFFFF;
+  font-size: 1.35rem;
+}
+
+.key-op:hover {
+  background: var(--color-purple-soft);
+  color: #FFFFFF;
+}
+
+.key-op:active,
+.key-op.is-pressed {
+  background: var(--color-purple);
+}
+
+/* Percent — soft purple */
+.key-pct {
+  background: var(--color-purple-soft);
+  color: #FFFFFF;
+}
+
+.key-pct:hover {
+  background: #B89FF8;
+}
+
+/* AC — red */
+.key-ac {
+  background: var(--color-ac);
+  color: #FFFFFF;
+}
+
+.key-ac:hover {
+  background: #FF6380;
+}
+
+.key-ac:active,
+.key-ac.is-pressed {
+  background: var(--color-ac);
+}
+
+/* DEL — amber */
+.key-del {
+  background: var(--color-del);
+  color: #FFFFFF;
+}
+
+.key-del:hover {
+  background: #FFC95C;
+}
+
+.key-del:active,
+.key-del.is-pressed {
+  background: var(--color-del);
+}
+
+/* Equals — green, spans cols 3–4 of row 5 */
+.key-eq {
+  grid-column: span 2;
+  background: var(--color-eq);
+  color: #FFFFFF;
+  font-size: 1.5rem;
+}
+
+.key-eq:hover {
+  background: #6AD98E;
+}
+
+.key-eq:active,
+.key-eq.is-pressed {
+  background: var(--color-eq);
+}
+
+/* ---------- Responsive ---------- */
+
+/* Tablet / small desktop */
+@media (max-width: 600px) {
+  .calculator {
+    padding: 1.5rem 1.25rem;
+    border-radius: 24px;
+  }
+  .key {
+    height: 58px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 420px) {
+  .app {
+    padding: 1rem 0.75rem;
+  }
+  .calculator {
+    padding: 1.25rem 1rem;
+    border-radius: 20px;
+    box-shadow: var(--neu-raised);
+  }
+  .keypad {
+    gap: 0.65rem;
+  }
+  .key {
+    height: 54px;
+    font-size: 1.1rem;
+    border-radius: 14px;
+  }
+  .key-op, .key-eq {
+    font-size: 1.2rem;
+  }
+  .display {
+    padding: 0.9rem 1rem;
+    min-height: 64px;
+  }
+  .display-value {
+    font-size: 1.9rem;
+  }
+  .display-value.small { font-size: 1.4rem; }
+  .display-value.tiny  { font-size: 1rem; }
+  .calc-title {
+    font-size: 1rem;
+  }
+}
+
+/* Very small screens */
+@media (max-width: 340px) {
+  .key {
+    height: 48px;
+    font-size: 1rem;
+  }
+  .display-value {
+    font-size: 1.7rem;
+  }
+}
